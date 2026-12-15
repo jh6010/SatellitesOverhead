@@ -2,7 +2,7 @@ using SatellitesOverheadBackend.Models;
 
 namespace SatellitesOverheadBackend.Repositories;
 
-internal static class SatelliteDataFetcher
+static class SatelliteDataFetcher
 {
     private static readonly string _url = "https://celestrak.org/";
     private static readonly string _uri = "NORAD/elements/gp.php?GROUP=stations&FORMAT=TLE";

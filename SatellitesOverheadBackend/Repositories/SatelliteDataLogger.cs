@@ -1,6 +1,6 @@
 namespace SatellitesOverheadBackend.Repositories;
 
-internal static class SatelliteDataLogger
+static class SatelliteDataLogger
 {
     public static async Task<string> ReadFromFileAsync(string filename)
     {
