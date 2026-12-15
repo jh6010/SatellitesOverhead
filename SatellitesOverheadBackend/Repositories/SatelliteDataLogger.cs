@@ -1,17 +1,18 @@
-using SatellitesOverheadBackend.Models;
-
 namespace SatellitesOverheadBackend.Repositories;
 
 internal static class SatelliteDataLogger
 {
-    public static async IAsyncEnumerable<SatelliteData> ReadFromFileAsync(string filename)
+    public static async Task<string> ReadFromFileAsync(string filename)
     {
-        StreamReader reader = new StreamReader(filename);
+        string result;
+        using var streamReader = new StreamReader(filename);
+        result = await streamReader.ReadToEndAsync();
+        return result;
+    }
 
-        while(!reader.EndOfStream)
-        {
-            SatelliteData satelliteData = await neco.ReadSatDataAsync(reader);
-            yield return satelliteData;
-        }
+    public static async Task WriteToFileAsync(string filename, string contents)
+    {
+        using var streamWriter = new StreamWriter(filename);
+        await streamWriter.WriteAsync(contents);
     }
 }

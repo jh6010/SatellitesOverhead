@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SatellitesOverheadBackend")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e5cd9a531ec820cd7bd00593ae8ae7cff6fac8aa")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b8fff48c90fcc0dc1d60041088e8f565a60a9856")]
 [assembly: System.Reflection.AssemblyProductAttribute("SatellitesOverheadBackend")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SatellitesOverheadBackend")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
