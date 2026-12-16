@@ -39,7 +39,7 @@ static class SatelliteDataManager
         {
             if (textDataLines[i].Length > 0 && Char.IsAsciiLetter(textDataLines[i][0]))
             {
-                string name = textDataLines[i];
+                string name = textDataLines[i].TrimEnd('\r', '\n', ' ');
                 double meanMotion = double.Parse(textDataLines[i + 2].Substring(52, 11));
                 bool isStarlink = name.Contains("STARLINK");
 
