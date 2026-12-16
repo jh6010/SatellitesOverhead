@@ -22,4 +22,11 @@ public class SatellitesOverheadController: ControllerBase
         SatelliteOrbitTypeCounts queryResult = await SatelliteDataServices.CountSatellitesInEachOrbitType();
         return Results.Ok(queryResult);
     }
+
+    [HttpGet("GetNMostRecentlyLaunchedSatellites")]
+    public async Task<IResult> GetNMostRecentlyLaunchedSatellites(int n)
+    {
+        IEnumerable<SatelliteData> queryResult = await SatelliteDataServices.GetNMostRecentlyLaunchedSatellites(n);
+        return Results.Ok(queryResult);
+    }
 }
