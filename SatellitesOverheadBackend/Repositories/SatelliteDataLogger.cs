@@ -1,18 +1,53 @@
+using SatellitesOverheadBackend.Models;
+
 namespace SatellitesOverheadBackend.Repositories;
 
 static class SatelliteDataLogger
 {
-    public static async Task<string> ReadFromFileAsync(string filename)
+    public static async Task<ExceptionResponse<string>> ReadFromFileAsync(string filename)
     {
-        string result;
-        using var streamReader = new StreamReader(filename);
-        result = await streamReader.ReadToEndAsync();
-        return result;
+        var outputResponse = new ExceptionResponse<string> 
+        {
+            Content = "",
+            IsSuccessful = true,
+        };
+
+        try
+        {
+            string result;
+            using var streamReader = new StreamReader(filename);
+            result = await streamReader.ReadToEndAsync();
+
+            outputResponse.Content = result;
+            return outputResponse;
+        }
+        catch(Exception exception)
+        {
+            outputResponse.IsSuccessful = false;
+            outputResponse.Exception = exception;
+            return outputResponse;
+        }
     }
 
-    public static async Task WriteToFileAsync(string filename, string contents)
+    public static async Task<ExceptionResponse<Empty>> WriteToFileAsync(string filename, string contents)
     {
-        using var streamWriter = new StreamWriter(filename);
-        await streamWriter.WriteAsync(contents);
+        var outputResponse = new ExceptionResponse<Empty> 
+        {
+            Content = new Empty(),
+            IsSuccessful = true,
+        };
+
+        try
+        {
+            using var streamWriter = new StreamWriter(filename);
+            await streamWriter.WriteAsync(contents);
+            return outputResponse;
+        }
+        catch(Exception exception)
+        {
+            outputResponse.IsSuccessful = false;
+            outputResponse.Exception = exception;
+            return outputResponse;
+        }
     }
 }

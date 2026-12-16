@@ -7,9 +7,9 @@ static class SatelliteDataFetcher
     private static readonly string _url = "https://celestrak.org/";
     private static readonly string _uri = "NORAD/elements/gp.php?GROUP=active&FORMAT=TLE";
 
-    public static async Task<FetchResponse> FetchAsync()
+    public static async Task<ExceptionResponse<string>> FetchAsync()
     {
-        var fetchResponse = new FetchResponse 
+        var outputResponse = new ExceptionResponse<string> 
         {
             Content = "",
             IsSuccessful = true,
@@ -22,14 +22,14 @@ static class SatelliteDataFetcher
 
             response.EnsureSuccessStatusCode();
 
-            fetchResponse.Content = await response.Content.ReadAsStringAsync();
-            return fetchResponse;
+            outputResponse.Content = await response.Content.ReadAsStringAsync();
+            return outputResponse;
         }
-        catch (HttpRequestException exception)
+        catch (Exception exception)
         {
-            fetchResponse.IsSuccessful = false;
-            fetchResponse.Exception = exception;
-            return fetchResponse;
+            outputResponse.IsSuccessful = false;
+            outputResponse.Exception = exception;
+            return outputResponse;
         }
     } 
 }

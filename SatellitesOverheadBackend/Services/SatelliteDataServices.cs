@@ -5,9 +5,23 @@ namespace SatellitesOverheadBackend.Services;
 
 static class SatelliteDataServices
 {
-    public static async Task<SatelliteOrbitTypeCounts> CountSatellitesInEachOrbitType()
+    public static async Task<ExceptionResponse<SatelliteOrbitTypeCounts>> CountSatellitesInEachOrbitType()
     {
-        var satelliteData = await SatelliteDataManager.GetSatellitesAsync();
+        var outputResponse = new ExceptionResponse<SatelliteOrbitTypeCounts>
+        {
+            IsSuccessful = true
+        };
+        
+        var getResponse = await SatelliteDataManager.GetSatellitesAsync();
+
+        if (!getResponse.IsSuccessful)
+        {
+            outputResponse.IsSuccessful = false;
+            outputResponse.Exception = getResponse.Exception;
+            return outputResponse;
+        }
+
+        var satelliteData = getResponse.Content;
 
         var satelliteOrbitTypeCounts = new SatelliteOrbitTypeCounts {
             InLowEarthOrbit = satelliteData
@@ -21,23 +35,53 @@ static class SatelliteDataServices
                 .Count()
         };
 
-        return satelliteOrbitTypeCounts;
+        outputResponse.Content = satelliteOrbitTypeCounts;
+        return outputResponse;
     }
 
-    public static async Task<float> CalculateFractionOfStarlinkSatellites()
+    public static async Task<ExceptionResponse<float>> CalculateFractionOfStarlinkSatellites()
     {
-        var satelliteData = await SatelliteDataManager.GetSatellitesAsync();
+        var outputResponse = new ExceptionResponse<float>
+        {
+            IsSuccessful = true
+        };
+        
+        var getResponse = await SatelliteDataManager.GetSatellitesAsync();
+
+        if (!getResponse.IsSuccessful)
+        {
+            outputResponse.IsSuccessful = false;
+            outputResponse.Exception = getResponse.Exception;
+            return outputResponse;
+        }
+
+        var satelliteData = getResponse.Content;
 
         float starlinkCount = satelliteData
             .Where(satelliteData => satelliteData.IsStarlink)
             .Count();
         
-        return starlinkCount / satelliteData.Count;
+        outputResponse.Content = starlinkCount / satelliteData.Count;
+        return outputResponse;
     }
 
-    public static async Task<IEnumerable<SatelliteData>> GetNMostRecentlyLaunchedSatellites(int n)
+    public static async Task<ExceptionResponse<IEnumerable<SatelliteData>>> GetNMostRecentlyLaunchedSatellites(int n)
     {
-        var satelliteData = await SatelliteDataManager.GetSatellitesAsync();
+        var outputResponse = new ExceptionResponse<IEnumerable<SatelliteData>>
+        {
+            IsSuccessful = true
+        };
+        
+        var getResponse = await SatelliteDataManager.GetSatellitesAsync();
+
+        if (!getResponse.IsSuccessful)
+        {
+            outputResponse.IsSuccessful = false;
+            outputResponse.Exception = getResponse.Exception;
+            return outputResponse;
+        }
+
+        var satelliteData = getResponse.Content;
 
         var mostRecentSatellites = satelliteData
             .OrderByDescending(satelliteData => satelliteData.Designator.launchYear)
@@ -46,6 +90,7 @@ static class SatelliteDataServices
             .ThenByDescending(satelliteData => satelliteData.Designator.piceOfLaunch)
             .Take(n);
 
-        return mostRecentSatellites;
+        outputResponse.Content = mostRecentSatellites;
+        return outputResponse;
     }
 }

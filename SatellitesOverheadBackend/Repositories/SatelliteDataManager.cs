@@ -10,23 +10,50 @@ static class SatelliteDataManager
     private static readonly TimeSpan _refreshTime = TimeSpan.FromHours(12);
     private static readonly string _storageFilename = "satoverhead.txt";
 
-    public static async Task<List<SatelliteData>> GetSatellitesAsync()
+    public static async Task<ExceptionResponse<List<SatelliteData>>> GetSatellitesAsync()
     {
         string storageFilePath = Path.GetTempPath() + _storageFilename;
         DateTime datetimeOfLastWriting = File.GetLastWriteTime(storageFilePath);
 
-        string textData = "";
+        var outputResponse = new ExceptionResponse<List<SatelliteData>> 
+        {
+            IsSuccessful = true
+        };
+
+        string textData;
 
         if (!File.Exists(storageFilePath) || DateTime.Now - datetimeOfLastWriting > _refreshTime)
         {
-           textData = (await SatelliteDataFetcher.FetchAsync()).Content;
-           await SatelliteDataLogger.WriteToFileAsync(storageFilePath, textData);
+           var fetchResponse = await SatelliteDataFetcher.FetchAsync();
+
+            if (!fetchResponse.IsSuccessful)
+            {
+                outputResponse.IsSuccessful = false;
+                outputResponse.Exception = fetchResponse.Exception;
+                return outputResponse;
+            }
+
+            textData = fetchResponse.Content;
+
+            // for now ignore the error of the write function as it will break the application if the file fails to write
+            await SatelliteDataLogger.WriteToFileAsync(storageFilePath, fetchResponse.Content);
         }
         else
         {
-           textData = await SatelliteDataLogger.ReadFromFileAsync(storageFilePath);
+            var readResponse = await SatelliteDataLogger.ReadFromFileAsync(storageFilePath);
+            
+            if (!readResponse.IsSuccessful)
+            {
+                outputResponse.IsSuccessful = false;
+                outputResponse.Exception = readResponse.Exception;
+                return outputResponse;
+            }
+
+            textData = readResponse.Content;
         }
-        return ParseTextData(textData);
+
+        outputResponse.Content = ParseTextData(textData);
+        return outputResponse;
     }
 
     private static List<SatelliteData> ParseTextData(string textData)
