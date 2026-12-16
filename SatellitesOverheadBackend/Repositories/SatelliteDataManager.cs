@@ -1,4 +1,5 @@
 using System.IO;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using SatellitesOverheadBackend.Models;
 
 namespace SatellitesOverheadBackend.Repositories;
@@ -42,10 +43,21 @@ static class SatelliteDataManager
                 double meanMotion = double.Parse(textDataLines[i + 2].Substring(52, 11));
                 bool isStarlink = name.Contains("STARLINK");
 
+                int launchDigits = int.Parse(textDataLines[i + 1].Substring(9, 2));
+
+                var designator = new InternationalDesignator
+                {
+
+                    launchYear = (launchDigits < 50) ? 2000 + launchDigits : 1900 + launchDigits,
+                    launchNumber = int.Parse(textDataLines[i + 1].Substring(11, 3)),
+                    piceOfLaunch = textDataLines[i + 1].Substring(14, 3).TrimEnd()
+                };
+
                 satelliteData.Add(new SatelliteData{
                     Name = name,
                     MeanMotion = meanMotion,
-                    IsStarlink = isStarlink
+                    IsStarlink = isStarlink,
+                    Designator = designator
                 });
                 i += 3;
             }

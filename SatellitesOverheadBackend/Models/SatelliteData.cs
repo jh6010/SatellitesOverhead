@@ -2,7 +2,8 @@ namespace SatellitesOverheadBackend.Models;
 
 record SatelliteData
 {
-    public required string Name;
-    public required double MeanMotion;
-    public required bool IsStarlink;
+    public required string Name {get; set;}
+    public required double MeanMotion {get; set;}
+    public required bool IsStarlink {get; set;}
+    public required InternationalDesignator Designator {get; set;}
 }
