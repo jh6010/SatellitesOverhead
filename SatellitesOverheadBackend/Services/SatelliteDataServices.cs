@@ -34,4 +34,18 @@ static class SatelliteDataServices
         
         return starlinkCount / satelliteData.Count;
     }
+
+    public static async Task<IEnumerable<SatelliteData>> GetNMostRecentlyLaunchedSatellites(int n)
+    {
+        var satelliteData = await SatelliteDataManager.GetSatellitesAsync();
+
+        var mostRecentSatellites = satelliteData
+            .OrderByDescending(satelliteData => satelliteData.Designator.launchYear)
+            .ThenByDescending(satelliteData => satelliteData.Designator.launchNumber)
+            .ThenByDescending(satelliteData => satelliteData.Designator.piceOfLaunch.Length)
+            .ThenByDescending(satelliteData => satelliteData.Designator.piceOfLaunch)
+            .Take(n);
+
+        return mostRecentSatellites;
+    }
 }
