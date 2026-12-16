@@ -5,7 +5,7 @@ namespace SatellitesOverheadBackend.Repositories;
 static class SatelliteDataFetcher
 {
     private static readonly string _url = "https://celestrak.org/";
-    private static readonly string _uri = "NORAD/elements/gp.php?GROUP=stations&FORMAT=TLE";
+    private static readonly string _uri = "NORAD/elements/gp.php?GROUP=active&FORMAT=TLE";
 
     public static async Task<FetchResponse> FetchAsync()
     {
