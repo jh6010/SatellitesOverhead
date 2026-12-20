@@ -20,28 +20,20 @@ public class SatelliteDataManager(ISatelliteDataFetcher satelliteDataFetcher, IS
             IsSuccessful = true
         };
 
+        var fetchResponse = new ExceptionResponse<string>
+        {
+            IsSuccessful = true
+        };
         string textData;
 
         if (!File.Exists(storageFilePath) || DateTime.Now - datetimeOfLastWriting > _refreshTime)
         {
-           var fetchResponse = await satelliteDataFetcher.FetchAsync();
-
-            if (!fetchResponse.IsSuccessful)
-            {
-                outputResponse.IsSuccessful = false;
-                outputResponse.Exception = fetchResponse.Exception;
-                return outputResponse;
-            }
-
-            textData = fetchResponse.Content;
-
-            // for now ignore the error of the write function as it will break the application if the file fails to write
-            await satelliteDataLogger.WriteToFileAsync(storageFilePath, fetchResponse.Content);
+           fetchResponse = await satelliteDataFetcher.FetchAsync();
         }
-        else
+        if (File.Exists(storageFilePath) && (DateTime.Now - datetimeOfLastWriting <= _refreshTime || !fetchResponse.IsSuccessful))
         {
             var readResponse = await satelliteDataLogger.ReadFromFileAsync(storageFilePath);
-            
+    
             if (!readResponse.IsSuccessful)
             {
                 outputResponse.IsSuccessful = false;
@@ -50,6 +42,21 @@ public class SatelliteDataManager(ISatelliteDataFetcher satelliteDataFetcher, IS
             }
 
             textData = readResponse.Content;
+        }
+        else
+        {
+            if (fetchResponse.IsSuccessful)
+            {
+                textData = fetchResponse.Content;
+                // for now ignore the error of the write function as it will not break the application if the file fails to write
+                await satelliteDataLogger.WriteToFileAsync(storageFilePath, fetchResponse.Content);
+            }
+            else
+            {
+                outputResponse.IsSuccessful = false;
+                outputResponse.Exception = fetchResponse.Exception;
+                return outputResponse;
+            }
         }
 
         outputResponse.Content = ParseTextData(textData);
