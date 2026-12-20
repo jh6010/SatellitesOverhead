@@ -2,7 +2,7 @@ namespace SatellitesOverheadBackend.Models;
 
 public record InternationalDesignator
 {
-    public required int launchYear {get; set;}
-    public required int launchNumber {get; set;}
-    public required string piceOfLaunch {get; set;}
+    public required int LaunchYear {get; set;}
+    public required int LaunchNumber {get; set;}
+    public required string PiceOfLaunch {get; set;}
 }

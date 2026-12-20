@@ -75,9 +75,9 @@ public class SatelliteDataManager(ISatelliteDataFetcher satelliteDataFetcher, IS
                 var designator = new InternationalDesignator
                 {
 
-                    launchYear = (launchDigits < 50) ? 2000 + launchDigits : 1900 + launchDigits,
-                    launchNumber = int.Parse(textDataLines[i + 1].Substring(11, 3)),
-                    piceOfLaunch = textDataLines[i + 1].Substring(14, 3).TrimEnd()
+                    LaunchYear = (launchDigits < 50) ? 2000 + launchDigits : 1900 + launchDigits,
+                    LaunchNumber = int.Parse(textDataLines[i + 1].Substring(11, 3)),
+                    PiceOfLaunch = textDataLines[i + 1].Substring(14, 3).TrimEnd()
                 };
 
                 satelliteData.Add(new SatelliteData{

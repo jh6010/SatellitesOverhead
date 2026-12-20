@@ -84,10 +84,10 @@ public class SatelliteDataServices(SatelliteDataManager satelliteDataManager)
         var satelliteData = getResponse.Content;
 
         var mostRecentSatellites = satelliteData
-            .OrderByDescending(satelliteData => satelliteData.Designator.launchYear)
-            .ThenByDescending(satelliteData => satelliteData.Designator.launchNumber)
-            .ThenByDescending(satelliteData => satelliteData.Designator.piceOfLaunch.Length)
-            .ThenByDescending(satelliteData => satelliteData.Designator.piceOfLaunch)
+            .OrderByDescending(satelliteData => satelliteData.Designator.LaunchYear)
+            .ThenByDescending(satelliteData => satelliteData.Designator.LaunchNumber)
+            .ThenByDescending(satelliteData => satelliteData.Designator.PiceOfLaunch.Length)
+            .ThenByDescending(satelliteData => satelliteData.Designator.PiceOfLaunch)
             .Take(n);
 
         outputResponse.Content = mostRecentSatellites;
