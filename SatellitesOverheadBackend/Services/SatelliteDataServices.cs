@@ -3,16 +3,16 @@ using SatellitesOverheadBackend.Repositories;
 
 namespace SatellitesOverheadBackend.Services;
 
-static class SatelliteDataServices
+public class SatelliteDataServices(SatelliteDataManager satelliteDataManager)
 {
-    public static async Task<ExceptionResponse<SatelliteOrbitTypeCounts>> CountSatellitesInEachOrbitType()
+    public async Task<ExceptionResponse<SatelliteOrbitTypeCounts>> CountSatellitesInEachOrbitType()
     {
         var outputResponse = new ExceptionResponse<SatelliteOrbitTypeCounts>
         {
             IsSuccessful = true
         };
         
-        var getResponse = await SatelliteDataManager.GetSatellitesAsync();
+        var getResponse = await satelliteDataManager.GetSatellitesAsync();
 
         if (!getResponse.IsSuccessful)
         {
@@ -39,14 +39,14 @@ static class SatelliteDataServices
         return outputResponse;
     }
 
-    public static async Task<ExceptionResponse<float>> CalculateFractionOfStarlinkSatellites()
+    public async Task<ExceptionResponse<float>> CalculateFractionOfStarlinkSatellites()
     {
         var outputResponse = new ExceptionResponse<float>
         {
             IsSuccessful = true
         };
         
-        var getResponse = await SatelliteDataManager.GetSatellitesAsync();
+        var getResponse = await satelliteDataManager.GetSatellitesAsync();
 
         if (!getResponse.IsSuccessful)
         {
@@ -65,14 +65,14 @@ static class SatelliteDataServices
         return outputResponse;
     }
 
-    public static async Task<ExceptionResponse<IEnumerable<SatelliteData>>> GetNMostRecentlyLaunchedSatellites(int n)
+    public async Task<ExceptionResponse<IEnumerable<SatelliteData>>> GetNMostRecentlyLaunchedSatellites(int n)
     {
         var outputResponse = new ExceptionResponse<IEnumerable<SatelliteData>>
         {
             IsSuccessful = true
         };
         
-        var getResponse = await SatelliteDataManager.GetSatellitesAsync();
+        var getResponse = await satelliteDataManager.GetSatellitesAsync();
 
         if (!getResponse.IsSuccessful)
         {

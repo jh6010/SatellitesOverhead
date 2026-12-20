@@ -1,4 +1,4 @@
 
 namespace SatellitesOverheadBackend.Models;
 
-class Empty {}
+public class Empty {}

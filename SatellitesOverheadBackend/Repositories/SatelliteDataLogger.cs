@@ -2,9 +2,9 @@ using SatellitesOverheadBackend.Models;
 
 namespace SatellitesOverheadBackend.Repositories;
 
-static class SatelliteDataLogger
+public class SatelliteDataLogger : ISatelliteDataLogger
 {
-    public static async Task<ExceptionResponse<string>> ReadFromFileAsync(string filename)
+    public async Task<ExceptionResponse<string>> ReadFromFileAsync(string filename)
     {
         var outputResponse = new ExceptionResponse<string> 
         {
@@ -29,7 +29,7 @@ static class SatelliteDataLogger
         }
     }
 
-    public static async Task<ExceptionResponse<Empty>> WriteToFileAsync(string filename, string contents)
+    public async Task<ExceptionResponse<Empty>> WriteToFileAsync(string filename, string contents)
     {
         var outputResponse = new ExceptionResponse<Empty> 
         {

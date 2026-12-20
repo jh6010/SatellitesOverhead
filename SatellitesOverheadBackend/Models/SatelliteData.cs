@@ -1,6 +1,6 @@
 namespace SatellitesOverheadBackend.Models;
 
-record SatelliteData
+public record SatelliteData
 {
     public required string Name {get; set;}
     public required double MeanMotion {get; set;}

@@ -2,12 +2,12 @@ using SatellitesOverheadBackend.Models;
 
 namespace SatellitesOverheadBackend.Repositories;
 
-static class SatelliteDataFetcher
+public class CelestrackSatelliteDataFetcher : ISatelliteDataFetcher
 {
-    private static readonly string _url = "https://celestrak.org/";
-    private static readonly string _uri = "NORAD/elements/gp.php?GROUP=active&FORMAT=TLE";
+    private readonly string _url = "https://celestrak.org/";
+    private readonly string _uri = "NORAD/elements/gp.php?GROUP=active&FORMAT=TLE";
 
-    public static async Task<ExceptionResponse<string>> FetchAsync()
+    public async Task<ExceptionResponse<string>> FetchAsync()
     {
         var outputResponse = new ExceptionResponse<string> 
         {

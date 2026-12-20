@@ -4,13 +4,13 @@ using SatellitesOverheadBackend.Models;
 
 namespace SatellitesOverheadBackend.Repositories;
 
-static class SatelliteDataManager
+public class SatelliteDataManager(ISatelliteDataFetcher satelliteDataFetcher, ISatelliteDataLogger satelliteDataLogger)
 {
     // timespan in between fetches
     private static readonly TimeSpan _refreshTime = TimeSpan.FromHours(12);
     private static readonly string _storageFilename = "satoverhead.txt";
 
-    public static async Task<ExceptionResponse<List<SatelliteData>>> GetSatellitesAsync()
+    public async Task<ExceptionResponse<List<SatelliteData>>> GetSatellitesAsync()
     {
         string storageFilePath = Path.GetTempPath() + _storageFilename;
         DateTime datetimeOfLastWriting = File.GetLastWriteTime(storageFilePath);
@@ -24,7 +24,7 @@ static class SatelliteDataManager
 
         if (!File.Exists(storageFilePath) || DateTime.Now - datetimeOfLastWriting > _refreshTime)
         {
-           var fetchResponse = await SatelliteDataFetcher.FetchAsync();
+           var fetchResponse = await satelliteDataFetcher.FetchAsync();
 
             if (!fetchResponse.IsSuccessful)
             {
@@ -36,11 +36,11 @@ static class SatelliteDataManager
             textData = fetchResponse.Content;
 
             // for now ignore the error of the write function as it will break the application if the file fails to write
-            await SatelliteDataLogger.WriteToFileAsync(storageFilePath, fetchResponse.Content);
+            await satelliteDataLogger.WriteToFileAsync(storageFilePath, fetchResponse.Content);
         }
         else
         {
-            var readResponse = await SatelliteDataLogger.ReadFromFileAsync(storageFilePath);
+            var readResponse = await satelliteDataLogger.ReadFromFileAsync(storageFilePath);
             
             if (!readResponse.IsSuccessful)
             {

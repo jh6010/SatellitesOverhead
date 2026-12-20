@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
+
 using SatellitesOverheadBackend.Models;
 using SatellitesOverheadBackend.Services;
 
@@ -7,12 +8,12 @@ namespace SatellitesOverheadBackend.Controllers;
 
 [ApiController]
 [Route("[controller]")]
-public class SatellitesOverheadController: ControllerBase
+public class SatellitesOverheadController(SatelliteDataServices satelliteDataServices) : ControllerBase
 {
     [HttpGet("CalculateFractionOfStarlinkSatellites")]
     public async Task<IResult> CalculateFractionOfStarlinkSatellites()
     {
-        var queryResult = await SatelliteDataServices.CalculateFractionOfStarlinkSatellites();
+        var queryResult = await satelliteDataServices.CalculateFractionOfStarlinkSatellites();
 
         if (queryResult.IsSuccessful)
         {
@@ -27,7 +28,7 @@ public class SatellitesOverheadController: ControllerBase
     [HttpGet("CountSatellitesInEachOrbitType")]
     public async Task<IResult> CountSatellitesInEachOrbitType()
     {
-        var queryResult = await SatelliteDataServices.CountSatellitesInEachOrbitType();
+        var queryResult = await satelliteDataServices.CountSatellitesInEachOrbitType();
         
         if (queryResult.IsSuccessful)
         {
@@ -42,7 +43,7 @@ public class SatellitesOverheadController: ControllerBase
     [HttpGet("GetNMostRecentlyLaunchedSatellites")]
     public async Task<IResult> GetNMostRecentlyLaunchedSatellites(int n)
     {
-        var queryResult = await SatelliteDataServices.GetNMostRecentlyLaunchedSatellites(n);
+        var queryResult = await satelliteDataServices.GetNMostRecentlyLaunchedSatellites(n);
         
         if (queryResult.IsSuccessful)
         {
