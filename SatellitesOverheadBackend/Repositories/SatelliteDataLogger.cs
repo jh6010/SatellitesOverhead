@@ -4,21 +4,16 @@ namespace SatellitesOverheadBackend.Repositories;
 
 public class SatelliteDataLogger : ISatelliteDataLogger
 {
-    public async Task<ExceptionResponse<string>> ReadFromFileAsync(string filename)
+    public async Task<ExceptionResponse<StreamReader>> ReadFromFileAsync(string filename)
     {
-        var outputResponse = new ExceptionResponse<string> 
+        var outputResponse = new ExceptionResponse<StreamReader> 
         {
-            Content = "",
             IsSuccessful = true,
         };
 
         try
         {
-            string result;
-            using var streamReader = new StreamReader(filename);
-            result = await streamReader.ReadToEndAsync();
-
-            outputResponse.Content = result;
+            outputResponse.Content = new StreamReader(filename);
             return outputResponse;
         }
         catch(Exception exception)
@@ -29,20 +24,20 @@ public class SatelliteDataLogger : ISatelliteDataLogger
         }
     }
 
-    public async Task<ExceptionResponse<Empty>> WriteToFileAsync(string filename, string contents)
+    public async Task<ExceptionResponse<Empty>> WriteToFileAsync(string filename, string content)
     {
         var outputResponse = new ExceptionResponse<Empty> 
         {
-            Content = new Empty(),
             IsSuccessful = true,
         };
 
         try
         {
             using var streamWriter = new StreamWriter(filename);
-            await streamWriter.WriteAsync(contents);
+            await streamWriter.WriteAsync(content);
+
             return outputResponse;
-        }
+        }   
         catch(Exception exception)
         {
             outputResponse.IsSuccessful = false;

@@ -20,71 +20,62 @@ public class SatelliteDataManager(ISatelliteDataFetcher satelliteDataFetcher, IS
             IsSuccessful = true
         };
 
-        var fetchResponse = new ExceptionResponse<string>
+        var fetchResponse = new ExceptionResponse<string> 
         {
             IsSuccessful = true
         };
-        string textData;
 
         if (!File.Exists(storageFilePath) || DateTime.Now - datetimeOfLastWriting > _refreshTime)
         {
-           fetchResponse = await satelliteDataFetcher.FetchAsync();
+            fetchResponse = await satelliteDataFetcher.FetchAsync();
+
+            if (fetchResponse.IsSuccessful)
+            {
+                await satelliteDataLogger.WriteToFileAsync(storageFilePath, fetchResponse.Content);
+            }
         }
-        if (File.Exists(storageFilePath) && (DateTime.Now - datetimeOfLastWriting <= _refreshTime || !fetchResponse.IsSuccessful))
+
         {
             var readResponse = await satelliteDataLogger.ReadFromFileAsync(storageFilePath);
-    
+
             if (!readResponse.IsSuccessful)
             {
                 outputResponse.IsSuccessful = false;
-                outputResponse.Exception = readResponse.Exception;
+                outputResponse.Exception = fetchResponse.IsSuccessful ? readResponse.Exception : fetchResponse.Exception;
                 return outputResponse;
             }
 
-            textData = readResponse.Content;
-        }
-        else
-        {
-            if (fetchResponse.IsSuccessful)
-            {
-                textData = fetchResponse.Content;
-                // for now ignore the error of the write function as it will not break the application if the file fails to write
-                await satelliteDataLogger.WriteToFileAsync(storageFilePath, fetchResponse.Content);
-            }
-            else
-            {
-                outputResponse.IsSuccessful = false;
-                outputResponse.Exception = fetchResponse.Exception;
-                return outputResponse;
-            }
+            using var streamReader = readResponse.Content; 
+            outputResponse.Content = await ParseData(streamReader);
         }
 
-        outputResponse.Content = ParseTextData(textData);
         return outputResponse;
     }
 
-    private static List<SatelliteData> ParseTextData(string textData)
+    private static async Task<List<SatelliteData>> ParseData(StreamReader streamReader)
     {
         var satelliteData = new List<SatelliteData>();
-        var textDataLines = textData.Split("\n");
 
-        int i = 0;
-        while(i < textDataLines.Length)
+        string line;
+        while ((line = await streamReader.ReadLineAsync()) != null)
         {
-            if (textDataLines[i].Length > 0 && Char.IsAsciiLetter(textDataLines[i][0]))
+            if (line.Length > 0 && Char.IsAsciiLetter(line[0]))
             {
-                string name = textDataLines[i].TrimEnd('\r', '\n', ' ');
-                double meanMotion = double.Parse(textDataLines[i + 2].Substring(52, 11));
+                var nextLine = await streamReader.ReadLineAsync();
+                var nextNextLine = await streamReader.ReadLineAsync();
+
+                string name = line.TrimEnd('\r', '\n', ' ');
+                double meanMotion = double.Parse(nextNextLine.Substring(52, 11));
                 bool isStarlink = name.Contains("STARLINK");
 
-                int launchDigits = int.Parse(textDataLines[i + 1].Substring(9, 2));
+                int launchDigits = int.Parse(nextLine.Substring(9, 2));
 
                 var designator = new InternationalDesignator
                 {
 
                     LaunchYear = (launchDigits < 50) ? 2000 + launchDigits : 1900 + launchDigits,
-                    LaunchNumber = int.Parse(textDataLines[i + 1].Substring(11, 3)),
-                    PiceOfLaunch = textDataLines[i + 1].Substring(14, 3).TrimEnd()
+                    LaunchNumber = int.Parse(nextLine.Substring(11, 3)),
+                    PiceOfLaunch = nextLine.Substring(14, 3).TrimEnd()
                 };
 
                 satelliteData.Add(new SatelliteData{
@@ -93,9 +84,8 @@ public class SatelliteDataManager(ISatelliteDataFetcher satelliteDataFetcher, IS
                     IsStarlink = isStarlink,
                     Designator = designator
                 });
-                i += 3;
             }
-            else i++;
+            else await streamReader.ReadLineAsync();
         }
 
         return satelliteData;

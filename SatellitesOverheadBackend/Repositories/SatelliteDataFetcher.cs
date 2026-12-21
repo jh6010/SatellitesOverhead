@@ -8,14 +8,14 @@ abstract public class SatelliteDataFetcher : ISatelliteDataFetcher
     protected string _url;
     protected string _uri;
 
-    public async Task<ExceptionResponse<StreamReader>> FetchAsync()
+    public async Task<ExceptionResponse<string>> FetchAsync()
     {
         if (string.IsNullOrEmpty(_url) || string.IsNullOrEmpty(_uri))
         {
             throw new InvalidOperationException();
         }
 
-        var outputResponse = new ExceptionResponse<StreamReader> 
+        var outputResponse = new ExceptionResponse<string> 
         {
             IsSuccessful = true,
         };
@@ -27,8 +27,7 @@ abstract public class SatelliteDataFetcher : ISatelliteDataFetcher
 
             response.EnsureSuccessStatusCode();
 
-            var stream = await response.Content.ReadAsStreamAsync();
-            outputResponse.Content = new StreamReader(stream, Encoding.UTF8);
+            outputResponse.Content = await response.Content.ReadAsStringAsync();
             return outputResponse;
         }
         catch (Exception exception)
