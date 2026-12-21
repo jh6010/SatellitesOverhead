@@ -1,0 +1,6 @@
+@DummyCelestrackApi_HostAddress = http://localhost:5196
+
+GET {{DummyCelestrackApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
